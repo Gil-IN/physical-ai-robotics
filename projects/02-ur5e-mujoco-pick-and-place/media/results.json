@@ -1,0 +1,33 @@
+{
+  "order": [
+    "red",
+    "green",
+    "blue"
+  ],
+  "noise_m": 0.0,
+  "cubes": {
+    "red": {
+      "level": 0,
+      "xy_error_mm": 2.6,
+      "z_error_mm": 0.3,
+      "placed": true
+    },
+    "green": {
+      "level": 1,
+      "xy_error_mm": 3.7,
+      "z_error_mm": 0.7,
+      "placed": true
+    },
+    "blue": {
+      "level": 2,
+      "xy_error_mm": 2.9,
+      "z_error_mm": 0.9,
+      "placed": true
+    }
+  },
+  "success": true,
+  "duration_s": 32.9,
+  "max_joint_tracking_error_deg": 11.14,
+  "mean_joint_tracking_error_deg": 1.328,
+  "ik_not_converged": 0
+}

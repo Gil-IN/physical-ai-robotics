@@ -1,0 +1,5 @@
+mujoco>=3.3
+numpy
+matplotlib
+pillow
+imageio-ffmpeg   # provides ffmpeg for the MP4 video (falls back to GIF without it)

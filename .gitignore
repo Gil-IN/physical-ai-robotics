@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# ROS 2 / colcon (if you ever build inside this folder)
+build/
+install/
+log/
+
+# Downloaded robot models (fetch them with fetch_models.py)
+projects/02-ur5e-mujoco-pick-and-place/models/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# MuJoCo viewer / Jupyter
+MUJOCO_LOG.TXT
+.ipynb_checkpoints/

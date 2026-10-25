@@ -1,0 +1,37 @@
+[
+  {
+    "noise_mm": 0,
+    "success_rate": 1.0,
+    "trials": 10
+  },
+  {
+    "noise_mm": 5,
+    "success_rate": 0.9,
+    "trials": 10
+  },
+  {
+    "noise_mm": 10,
+    "success_rate": 0.4,
+    "trials": 10
+  },
+  {
+    "noise_mm": 15,
+    "success_rate": 0.3,
+    "trials": 10
+  },
+  {
+    "noise_mm": 20,
+    "success_rate": 0.1,
+    "trials": 10
+  },
+  {
+    "noise_mm": 25,
+    "success_rate": 0.0,
+    "trials": 10
+  },
+  {
+    "noise_mm": 30,
+    "success_rate": 0.0,
+    "trials": 10
+  }
+]

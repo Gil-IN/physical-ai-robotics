@@ -1,0 +1,37 @@
+# Runs the tests of every project on each push - the green check mark on GitHub
+# shows visitors that the code actually works.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  bug-algorithms:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy matplotlib pillow
+      - name: unit + end-to-end tests (2D simulator)
+        working-directory: projects/01-turtlebot3-bug-algorithms/bug_algorithms
+        run: python -m unittest discover test -v
+
+  ur5e-mujoco:
+    runs-on: ubuntu-latest
+    env:
+      MUJOCO_GL: egl
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1
+      - working-directory: projects/02-ur5e-mujoco-pick-and-place
+        run: |
+          pip install -r requirements.txt
+          python fetch_models.py
+          python -m unittest discover tests -v
+          python run_pick_place.py --no-video
