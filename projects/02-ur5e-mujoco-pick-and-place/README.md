@@ -28,6 +28,13 @@ A UR5e arm with a Robotiq 2F-85 gripper picks three cubes off a table and stacks
 
 ![Tracking](media/tracking.png)
 
+### Performance Analysis: Speed vs. Tracking Error
+To demonstrate the dynamic limitations of the control system, I conducted an experiment increasing the `max_joint_speed` from 1.0 to 2.0. As shown below, higher speeds result in significantly larger joint tracking errors, highlighting the engineering trade-off between task execution time and trajectory precision.
+
+| Speed = 1.0 (Normal) | Speed = 2.0 (Fast) |
+| :---: | :---: |
+| ![Normal Speed](media/tracking_normal.png) | ![Fast Speed](media/tracking_fast.png) |
+
 **Robustness to perception noise.** The plan uses the cube positions the robot "sees". Adding Gaussian noise to them (like an imperfect camera) shows how fragile open-loop execution is: the success rate falls from 100% to 40% at just 1 cm of noise.
 
 ![Noise sweep](media/noise_sweep.png)
