@@ -2,7 +2,7 @@
 
 Personal robotics projects: mobile-robot navigation with **ROS 2**, manipulation with **MuJoCo**, and the planning and control ideas behind them. Started after the [Physical AI workshop](https://github.com/CLAIR-LAB-TECHNION/physical-ai-workshop) (*Reason. Plan. Act.*) at the CLAIR lab, Technion.
 
-[![tests](https://github.com/USERNAME/robotics-portfolio/actions/workflows/tests.yml/badge.svg)](https://github.com/USERNAME/robotics-portfolio/actions/workflows/tests.yml)
+[![tests](https://github.com/Gil-IN/physical-ai-robotics/actions/workflows/tests.yml/badge.svg)](https://github.com/Gil-IN/physical-ai-robotics/actions/workflows/tests.yml)
 
 ## Projects
 
@@ -18,8 +18,8 @@ Personal robotics projects: mobile-robot navigation with **ROS 2**, manipulation
 
 ## Repository layout
 
-```
-robotics-portfolio/
+```text
+physical-ai-robotics/
 ├── projects/
 │   ├── 01-turtlebot3-bug-algorithms/
 │   └── 02-ur5e-mujoco-pick-and-place/
