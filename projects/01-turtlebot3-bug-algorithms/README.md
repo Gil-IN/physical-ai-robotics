@@ -13,6 +13,7 @@ Reactive navigation with **Bug0, Bug1 and Bug2**: a robot that knows only where 
 ├── bug_algorithms/                ROS 2 package (ament_python)
 │   ├── bug_algorithms/
 │   │   ├── bug_core.py            the algorithm - pure Python, no ROS
+│   │   ├── pose_tracker.py        world pose = odometry distance + IMU heading
 │   │   └── bug_node.py            ROS 2 node: /odom + /scan in, /cmd_vel out
 │   ├── launch/bug_sim.launch.py   Gazebo + TurtleBot3 + Bug node, one command
 │   ├── worlds/                    Gazebo worlds (generated from sim2d/world.py)
@@ -90,7 +91,7 @@ Scenarios: `box`, `obstacles`, `trap`, `unreachable`, `tb3_world`. To use the no
 ## What I learned / next steps
 - Separating the algorithm from the middleware made it testable without a simulator.
 - Real LiDARs report `0` or `inf` for "no echo"; both are filtered in `Scan.clean()`.
-- Odometry drifts on a real robot, so the M-line test of Bug2 should be given a looser tolerance there.
+- **The bug that only showed up in Gazebo:** wall following worked, but the robot declared "goal reached" more than a metre from the goal. Wall following only uses the LiDAR; the *decisions* (leave the wall, stop) use the believed position. Wheel odometry gets its heading from the wheels, which slip during in-place turns, and after one lap round an obstacle the heading error had rotated the whole believed path. Fix (`pose_tracker.py`): distance from wheel odometry, heading from the IMU. With 30 % simulated wheel slip in turns, odometry alone stopped 1.4 m from the goal; with the IMU heading it stopped 0.11 m away.
 - Next: TangentBug (uses the full range of the LiDAR), and comparing against Nav2's global planner.
 
 Based on the Physical AI workshop of the [CLAIR lab, Technion](https://github.com/CLAIR-LAB-TECHNION/physical-ai-workshop).

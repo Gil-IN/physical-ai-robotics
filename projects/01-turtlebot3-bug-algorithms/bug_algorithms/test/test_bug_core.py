@@ -53,6 +53,28 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(planner.mode, Mode.FOLLOW_WALL)
 
 
+class PoseTrackerTests(unittest.TestCase):
+    def test_imu_heading_beats_slipping_wheel_odometry(self):
+        """Drive a 1 m square; wheel odometry over-reports every turn by 30 %."""
+        from bug_algorithms.pose_tracker import PoseTracker
+        tracker = PoseTracker(0.0, 0.0, 0.0, use_imu=True)
+        true_yaw, ox, oy, oyaw = 0.0, 0.0, 0.0, 0.0
+        for _ in range(4):
+            for _ in range(100):                       # 1 m straight in 1 cm steps
+                ox += 0.01 * math.cos(oyaw)
+                oy += 0.01 * math.sin(oyaw)
+                tracker.update_imu(true_yaw + 1.0)     # IMU reference is arbitrary
+                tracker.update_odom(ox, oy, oyaw)
+            for _ in range(90):                        # turn 90 degrees in place
+                true_yaw += math.radians(1)
+                oyaw += math.radians(1.3)
+                tracker.update_imu(true_yaw + 1.0)
+                tracker.update_odom(ox, oy, oyaw)
+        x, y, _ = tracker.pose
+        self.assertLess(math.hypot(x, y), 0.05, "should be back at the start")
+        self.assertGreater(math.hypot(ox, oy), 0.5, "raw odometry should be far off")
+
+
 class SimulationTests(unittest.TestCase):
     """End-to-end: the classic textbook outcomes of each algorithm."""
 

@@ -1,7 +1,8 @@
 """ROS 2 node: drives a TurtleBot3 to a goal with Bug0 / Bug1 / Bug2.
 
 Topics
-  subscribes  /odom   (nav_msgs/Odometry)       robot pose from wheel odometry
+  subscribes  /odom   (nav_msgs/Odometry)       distance driven, from wheel odometry
+              /imu    (sensor_msgs/Imu)         heading (wheel odometry heading drifts when turning)
               /scan   (sensor_msgs/LaserScan)   360-degree LiDAR
   publishes   /cmd_vel (geometry_msgs/Twist on Humble, TwistStamped on Jazzy and newer)
               /bug/status (std_msgs/String)     current mode, e.g. "bug2 FOLLOW_WALL d=1.23"
@@ -11,6 +12,8 @@ Parameters (all can be set from the command line with -p name:=value or from the
   algorithm        bug0 | bug1 | bug2
   goal_x, goal_y   goal position in WORLD coordinates [m]
   start_x, start_y where the robot was spawned in the world [m] (odometry starts at 0,0 there)
+  start_yaw        its heading at spawn [rad]
+  use_imu          true: heading from /imu (default), false: heading from /odom
   follow_side      right | left
   max_linear, max_angular, wall_distance, obstacle_distance, goal_tolerance
 """
@@ -25,14 +28,11 @@ from geometry_msgs.msg import PoseStamped, Twist, TwistStamped
 from nav_msgs.msg import Odometry, Path
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
-from sensor_msgs.msg import LaserScan
+from sensor_msgs.msg import Imu, LaserScan
 from std_msgs.msg import String
 
 from bug_algorithms.bug_core import BugParams, BugPlanner, Mode, Scan
-
-
-def yaw_from_quaternion(q) -> float:
-    return math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
+from bug_algorithms.pose_tracker import PoseTracker, yaw_from_quaternion
 
 
 class BugNode(Node):
@@ -45,6 +45,8 @@ class BugNode(Node):
         self.declare_parameter("goal_y", 0.0)
         self.declare_parameter("start_x", 0.0)
         self.declare_parameter("start_y", 0.0)
+        self.declare_parameter("start_yaw", 0.0)
+        self.declare_parameter("use_imu", True)
         self.declare_parameter("follow_side", defaults.follow_side)
         self.declare_parameter("max_linear", defaults.max_linear)
         self.declare_parameter("max_angular", defaults.max_angular)
@@ -69,8 +71,10 @@ class BugNode(Node):
         self.planner = BugPlanner(goal, gp("algorithm").value, params)
         self.stamped = bool(gp("cmd_vel_stamped").value)
 
-        self.offset = None   # world = odom + offset; fixed on the first odometry message
+        self.tracker = PoseTracker(self.start[0], self.start[1], gp("start_yaw").value,
+                                   use_imu=bool(gp("use_imu").value))
         self.pose = None
+        self.imu_reported = False
         self.scan = None
         self.last_mode = None
 
@@ -83,6 +87,7 @@ class BugNode(Node):
 
         self.create_subscription(Odometry, "odom", self.on_odom, 10)
         self.create_subscription(LaserScan, "scan", self.on_scan, qos_profile_sensor_data)
+        self.create_subscription(Imu, "imu", self.on_imu, qos_profile_sensor_data)
         self.create_timer(1.0 / gp("control_rate").value, self.on_timer)
 
         self.get_logger().info(
@@ -93,11 +98,15 @@ class BugNode(Node):
     def on_odom(self, msg: Odometry) -> None:
         p = msg.pose.pose
         ox, oy, oyaw = p.position.x, p.position.y, yaw_from_quaternion(p.orientation)
-        if self.offset is None:
-            # Works whether odometry starts at (0,0) or at the spawn point: we assume the robot
-            # has not moved yet and is standing on (start_x, start_y).
-            self.offset = (self.start[0] - ox, self.start[1] - oy)
-        self.pose = (ox + self.offset[0], oy + self.offset[1], oyaw)
+        if self.pose is None:
+            # We assume the robot has not moved yet and stands on (start_x, start_y).
+            self.get_logger().info(
+                f"first odometry: odom=({ox:.2f}, {oy:.2f}, {math.degrees(oyaw):.0f}deg) -> assuming the "
+                f"robot stands at start=({self.start[0]:.2f}, {self.start[1]:.2f}) in the world")
+        self.pose = self.tracker.update_odom(ox, oy, oyaw)
+        if self.tracker.imu_active and not self.imu_reported:
+            self.get_logger().info("heading source: IMU")
+            self.imu_reported = True
 
         stamped = PoseStamped()
         stamped.header = msg.header
@@ -106,6 +115,12 @@ class BugNode(Node):
         if len(self.path.poses) % 10 == 0:
             self.path.header.stamp = msg.header.stamp
             self.path_pub.publish(self.path)
+
+    def on_imu(self, msg: Imu) -> None:
+        q = msg.orientation
+        if q.x == 0.0 and q.y == 0.0 and q.z == 0.0 and q.w == 0.0:
+            return   # this IMU does not report orientation
+        self.tracker.update_imu(yaw_from_quaternion(q))
 
     def on_scan(self, msg: LaserScan) -> None:
         self.scan = Scan(list(msg.ranges), msg.angle_min, msg.angle_increment,
@@ -119,10 +134,13 @@ class BugNode(Node):
         self.publish_cmd(v, w)
 
         status = self.planner.status(self.pose)
-        text = f"{status.algorithm.value} {status.mode.value} d={status.distance_to_goal:.2f} {status.note}"
+        x, y, yaw = self.pose
+        where = f"pose=({x:.2f}, {y:.2f}, {math.degrees(yaw):.0f}deg)"   # what the robot BELIEVES (world frame)
+        text = (f"{status.algorithm.value} {status.mode.value} d={status.distance_to_goal:.2f} "
+                f"{where} {status.note}")
         self.status_pub.publish(String(data=text))
         if status.mode != self.last_mode:
-            self.get_logger().info(f"[{status.mode.value}] {status.note}")
+            self.get_logger().info(f"[{status.mode.value}] {where} {status.note}")
             self.last_mode = status.mode
             if status.mode in (Mode.GOAL_REACHED, Mode.FAILED):
                 self.get_logger().info("done - robot stopped. Ctrl+C to exit.")
@@ -149,7 +167,8 @@ def main(args=None) -> None:
     except KeyboardInterrupt:
         pass
     finally:
-        node.publish_cmd(0.0, 0.0)   # never leave the robot driving
+        if rclpy.ok():
+            node.publish_cmd(0.0, 0.0)   # never leave the robot driving
         node.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()
