@@ -26,8 +26,6 @@ A UR5e arm with a Robotiq 2F-85 gripper picks three cubes off a table and stacks
 | joint tracking error | mean 1.3°, peak 11° while accelerating, back near 0° when the arm stops |
 | motion time | 32.9 s |
 
-![Tracking](media/tracking.png)
-
 ### Performance Analysis: Speed vs. Tracking Error
 To demonstrate the dynamic limitations of the control system, I conducted an experiment increasing the `max_joint_speed` from 1.0 to 2.0. As shown below, higher speeds result in significantly larger joint tracking errors, highlighting the engineering trade-off between task execution time and trajectory precision.
 
