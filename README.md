@@ -36,4 +36,4 @@ physical-ai-robotics/
 
 ## Contact
 
-Your Name · [LinkedIn](https://www.linkedin.com/) · your.email@example.com
+Gil-IN · [LinkedIn](https://www.linkedin.com/) · 
