@@ -1,4 +1,4 @@
-# Robotics & Physical AI Portfolio
+# Robotics & Physical AI
 
 Personal robotics projects: mobile-robot navigation with **ROS 2**, manipulation with **MuJoCo**, and the planning and control ideas behind them. Started after the [Physical AI workshop](https://github.com/CLAIR-LAB-TECHNION/physical-ai-workshop) (*Reason. Plan. Act.*) at the CLAIR lab, Technion.
 
