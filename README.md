@@ -2,7 +2,7 @@
 
 **Robots that reason, plan and act, built from first principles and measured honestly.**
 
-Three end-to-end robotics projects: a mobile robot navigating with ROS 2 and Gazebo, and a UR5e arm grasping and planning around obstacles in MuJoCo. The core algorithms are my own implementations: Bug0/1/2, numerical inverse kinematics, RRT-Connect, odometry + IMU fusion. Each one is tested, benchmarked, and pushed until it breaks, so the README of every project shows both what works and where it fails.
+Four end-to-end robotics projects: a mobile robot navigating with ROS 2 and Gazebo, and a UR5e arm that grasps, plans around obstacles and reasons about tasks in MuJoCo. The core algorithms are my own implementations: Bug0/1/2, numerical inverse kinematics, RRT-Connect, a PDDL planner with A\*, odometry + IMU fusion. Each one is tested, benchmarked, and pushed until it breaks, so the README of every project shows both what works and where it fails.
 
 Started after the [Physical AI workshop](https://github.com/CLAIR-LAB-TECHNION/physical-ai-workshop) (*Reason. Plan. Act.*) at the CLAIR lab, Technion.
 
@@ -14,14 +14,20 @@ Started after the [Physical AI workshop](https://github.com/CLAIR-LAB-TECHNION/p
 
 <table>
 <tr>
-<td width="33%"><a href="projects/01-turtlebot3-bug-algorithms"><img src="projects/01-turtlebot3-bug-algorithms/media/bug2_trap.gif"></a></td>
-<td width="33%"><a href="projects/02-ur5e-mujoco-pick-and-place"><img src="projects/02-ur5e-mujoco-pick-and-place/media/pick_place.gif"></a></td>
-<td width="33%"><a href="projects/03-ur5e-rrt-motion-planning"><img src="projects/03-ur5e-rrt-motion-planning/media/rrt.gif"></a></td>
+<td width="50%"><a href="projects/04-tamp-blocks"><img src="projects/04-tamp-blocks/media/tamp.gif"></a></td>
+<td width="50%"><a href="projects/03-ur5e-rrt-motion-planning"><img src="projects/03-ur5e-rrt-motion-planning/media/rrt.gif"></a></td>
 </tr>
 <tr>
-<td align="center"><b>01 · Bug algorithms</b><br>TurtleBot3 · ROS 2 · Gazebo</td>
-<td align="center"><b>02 · Pick & place tower</b><br>UR5e + Robotiq · MuJoCo</td>
+<td align="center"><b>04 · Task and motion planning</b><br>PDDL + A* + RRT · MuJoCo</td>
 <td align="center"><b>03 · RRT-Connect over a wall</b><br>UR5e + Robotiq · MuJoCo</td>
+</tr>
+<tr>
+<td><a href="projects/02-ur5e-mujoco-pick-and-place"><img src="projects/02-ur5e-mujoco-pick-and-place/media/pick_place.gif"></a></td>
+<td><a href="projects/01-turtlebot3-bug-algorithms"><img src="projects/01-turtlebot3-bug-algorithms/media/bug2_trap.gif"></a></td>
+</tr>
+<tr>
+<td align="center"><b>02 · Pick & place tower</b><br>UR5e + Robotiq · MuJoCo</td>
+<td align="center"><b>01 · Bug algorithms</b><br>TurtleBot3 · ROS 2 · Gazebo</td>
 </tr>
 </table>
 
@@ -29,12 +35,13 @@ Started after the [Physical AI workshop](https://github.com/CLAIR-LAB-TECHNION/p
 
 | | |
 |---|---|
+| **2 rounds** | of task planning: the motion layer proves one symbolic action impossible, the PDDL planner replans, and the goal holds in physics |
 | **3/3** | cubes stacked into a tower with friction grasps, placed within **2.6 to 3.7 mm** |
 | **100/100** | RRT-Connect plans solved over the wall, median **11 ms**; shortcutting cuts the path by **41%** |
 | **0** | simulation steps touching an obstacle with RRT, versus **4,085** for a straight-line move |
 | **1.4 m → 0.11 m** | final error to the goal after fusing IMU heading with wheel odometry (30% wheel slip) |
 | **100% → 40%** | open-loop grasp success when perception noise reaches just 1 cm |
-| **3 projects** | tested in CI on every push |
+| **4 projects** | tested in CI on every push |
 
 ## Projects
 
@@ -62,16 +69,24 @@ The arm has to move a cube over a 26 cm wall. A straight joint-space move smashe
 - **RRT-Connect + shortcutting** in 6-D joint space; the cube lands 3 mm from the goal.
 - **Benchmarked** over 100 random seeds: 100% success, median 11 ms, median path 3.44 → 2.03 rad after shortcutting.
 
+### [04 · Task and motion planning](projects/04-tamp-blocks) · PDDL, A*, MuJoCo
+
+The robot gets a goal in symbols, "green on the goal spot, red on green, blue on red", and has to make it true in a world with a wall and a pole. All the layers work together here.
+
+- **Task layer:** a PDDL reader and A\* planner written from scratch find the shortest action sequence.
+- **Geometry talks back:** the first plan parks a cube next to a pole. The motion layer proves that impossible, forbids the action, and the planner replans. 2 rounds, under 3 s.
+- **Closed check:** after execution in physics, cube positions are read back as symbols and compared with the goal. A planning-margin study shows why 3.5 cm is needed: 1 cm gives 44 contact steps, 4.5 cm gives no plan at all.
+
 ## How the pieces fit
 
 The workshop splits a robot's intelligence into layers that run at different speeds. Each project builds and stresses a different one:
 
-| Layer | Question it answers | 01 · Bug | 02 · Pick & place | 03 · RRT |
-|---|---|:---:|:---:|:---:|
-| **Task planning** | what to do, in which order | | stacking order | pick → carry → place |
-| **Motion planning** | which path is collision-free | Bug0/1/2 | IK + min-jerk paths | **RRT-Connect** |
-| **Control** | which commands follow the path | P / PD controllers | **joint servos, 500 Hz** | servos |
-| **State estimation** | where am I, what's around me | **odometry + IMU** | perception-noise study | attached-object model |
+| Layer | Question it answers | 01 · Bug | 02 · Pick & place | 03 · RRT | 04 · TAMP |
+|---|---|:---:|:---:|:---:|:---:|
+| **Task planning** | what to do, in which order | | stacking order | pick → carry → place | **PDDL + A\*** |
+| **Motion planning** | which path is collision-free | Bug0/1/2 | IK + min-jerk paths | **RRT-Connect** | RRT + feedback |
+| **Control** | which commands follow the path | P / PD controllers | **joint servos, 500 Hz** | servos | servos + safety margin |
+| **State estimation** | where am I, what's around me | **odometry + IMU** | perception-noise study | attached-object model | goal check from positions |
 
 Bold marks each project's main focus.
 
@@ -86,7 +101,7 @@ pip install numpy matplotlib pillow
 python run_demo.py --scenario trap --gif bug2:trap
 ```
 
-Tests for all three projects run automatically on every push ([workflow](.github/workflows/tests.yml)).
+Tests for all four projects run automatically on every push ([workflow](.github/workflows/tests.yml)).
 
 ## Repository layout
 
@@ -95,7 +110,8 @@ physical-ai-robotics/
 ├── projects/
 │   ├── 01-turtlebot3-bug-algorithms/    ROS 2 package, 2D simulator, Gazebo worlds
 │   ├── 02-ur5e-mujoco-pick-and-place/   scene, IK, trajectory planner, experiments
-│   └── 03-ur5e-rrt-motion-planning/     collision checker, RRT-Connect, benchmark
+│   ├── 03-ur5e-rrt-motion-planning/     collision checker, RRT-Connect, benchmark
+│   └── 04-tamp-blocks/                  PDDL planner, motion refinement, replanning loop
 ├── templates/PROJECT_README_TEMPLATE.md
 └── .github/workflows/tests.yml
 ```
@@ -104,4 +120,4 @@ physical-ai-robotics/
 
 - Closed-loop grasping that re-detects the cube after each step (fixes the noise result in project 02)
 - RRT* and OMPL's planners compared against my RRT-Connect
-- Task and motion planning: a PDDL planner that drives the arm (workshop Labs 1.1, 3.2, 4.1)
+- Smarter TAMP feedback: forbid only the failing situation, and re-perceive after every action

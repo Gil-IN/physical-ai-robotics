@@ -1,0 +1,67 @@
+{
+  "success": true,
+  "rounds": 2,
+  "attempts": [
+    {
+      "plan": [
+        "(pick green spot_b)",
+        "(place green spot_goal)",
+        "(pick blue red)",
+        "(place blue spot_c)",
+        "(pick red spot_a)",
+        "(place red green)",
+        "(pick blue spot_c)",
+        "(place blue red)"
+      ],
+      "expanded": 71,
+      "failed_step": 4,
+      "failed_action": "(place blue spot_c)",
+      "reason": "carry blue to spot_c: the target pose itself collides"
+    },
+    {
+      "plan": [
+        "(pick green spot_b)",
+        "(place green spot_goal)",
+        "(pick blue red)",
+        "(place blue spot_b)",
+        "(pick red spot_a)",
+        "(place red green)",
+        "(pick blue spot_b)",
+        "(place blue red)"
+      ],
+      "expanded": 54,
+      "failed_step": null,
+      "failed_action": null,
+      "reason": null
+    }
+  ],
+  "forbidden": [
+    "(place blue spot_c)"
+  ],
+  "planning_time_s": 2.76,
+  "collision_checks": 12289,
+  "motion_time_s": 41.7,
+  "obstacle_contact_steps": 0,
+  "perceived": [
+    "on blue red",
+    "on green spot_goal",
+    "on red green"
+  ],
+  "final_positions": {
+    "red": [
+      0.479,
+      0.2779,
+      0.7853
+    ],
+    "blue": [
+      0.4787,
+      0.2782,
+      0.8291
+    ],
+    "green": [
+      0.4799,
+      0.2777,
+      0.7417
+    ]
+  }
+}

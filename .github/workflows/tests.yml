@@ -40,3 +40,8 @@ jobs:
         run: |
           python -m unittest discover tests -v
           python run_rrt.py --no-video
+      - name: project 04 (TAMP, reuses projects 02 and 03)
+        working-directory: projects/04-tamp-blocks
+        run: |
+          python -m unittest discover tests -v
+          python run_tamp.py --no-video
