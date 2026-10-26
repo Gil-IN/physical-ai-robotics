@@ -26,10 +26,18 @@ A UR5e arm with a Robotiq 2F-85 gripper picks three cubes off a table and stacks
 | joint tracking error | mean 1.3°, peak 11° while accelerating, back near 0° when the arm stops |
 | motion time | 32.9 s |
 
-### Performance Analysis: Speed vs. Tracking Error
-To demonstrate the dynamic limitations of the control system, I conducted an experiment increasing the `max_joint_speed` from 1.0 to 2.0. As shown below, higher speeds result in significantly larger joint tracking errors, highlighting the engineering trade-off between task execution time and trajectory precision.
+### Speed vs. tracking error
 
-| Speed = 1.0 (Normal) | Speed = 2.0 (Fast) |
+What does a faster arm cost? I doubled the joint speed limit of the free-space moves (`--max-joint-speed`) and compared:
+
+| max joint speed | task time | peak joint tracking error | mean error | cube placement error |
+|---|---|---|---|---|
+| 1.0 rad/s | 32.9 s | 11.1° | 1.33° | 2.6 / 3.7 / 2.9 mm |
+| 2.0 rad/s | 30.7 s | 21.3° | 1.41° | 2.6 / 3.7 / 2.9 mm |
+
+Twice the speed limit saves only 7% of the task time (most segments are short, fixed-duration Cartesian moves), but doubles the peak tracking error: the position servos lag further behind during fast moves. Placement accuracy is unchanged, because the arm catches up before every grasp and release. The servos are fine for this task, but a velocity feed-forward or gravity compensation (workshop Lab 2.2) would be needed for faster or more precise paths.
+
+| 1.0 rad/s | 2.0 rad/s |
 | :---: | :---: |
 | ![Normal Speed](media/tracking_normal.png) | ![Fast Speed](media/tracking_fast.png) |
 
@@ -47,6 +55,7 @@ python fetch_models.py                 # downloads the UR5e + gripper models (~1
 python run_pick_place.py --viewer      # watch it live
 python run_pick_place.py --gif         # headless: video, GIF, plot, results.json -> media/
 python run_pick_place.py --order blue,green,red --noise 0.005
+python run_pick_place.py --no-video --max-joint-speed 2.0 --plot-name tracking_fast.png
 python noise_sweep.py                  # the robustness experiment (~5 min)
 python -m unittest discover tests      # IK and trajectory tests
 ```

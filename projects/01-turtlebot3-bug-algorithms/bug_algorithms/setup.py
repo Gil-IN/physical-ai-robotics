@@ -17,7 +17,7 @@ setup(
     ],
     install_requires=["setuptools"],
     zip_safe=True,
-    maintainer="Your Name",
+    maintainer="Gil-IN",
     maintainer_email="you@example.com",
     description="Bug0 / Bug1 / Bug2 reactive navigation for TurtleBot3 (ROS 2)",
     license="MIT",

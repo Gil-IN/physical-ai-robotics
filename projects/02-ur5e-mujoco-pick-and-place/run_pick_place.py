@@ -75,7 +75,7 @@ def save_gif(frames, path: str, fps: int, width: int = 400, speedup: float = 2.0
     return path
 
 
-def plot_tracking(log, labels, path: str) -> None:
+def plot_tracking(log, labels, path: str, title: str = "Planned (dashed) vs. actual joint angles") -> None:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -87,7 +87,7 @@ def plot_tracking(log, labels, path: str) -> None:
         axes[0].plot(t, qd[:, j], lw=1.2, ls="--", color=f"C{j}")
         axes[0].plot(t, q[:, j], lw=1.6, color=f"C{j}", label=names[j])
     axes[0].set_ylabel("joint angle [rad]")
-    fig.suptitle("Planned (dashed) vs. actual joint angles")
+    fig.suptitle(title)
     axes[0].legend(ncol=6, fontsize=8, loc="lower center", bbox_to_anchor=(0.5, 1.0), frameon=False)
     err = np.degrees(np.abs(q - qd)).max(axis=1)
     axes[1].plot(t, err, color="#333")
@@ -112,6 +112,9 @@ def main() -> None:
     ap.add_argument("--out", default=os.path.join(HERE, "media"))
     ap.add_argument("--no-video", action="store_true")
     ap.add_argument("--gif", action="store_true", help="also save a small GIF (for the README)")
+    ap.add_argument("--max-joint-speed", type=float, default=1.0,
+                    help="joint speed limit for free-space moves [rad/s] (the real UR5e allows ~3.1)")
+    ap.add_argument("--plot-name", default="tracking.png", help="file name of the tracking plot")
     args = ap.parse_args()
 
     order = [c.strip() for c in args.order.split(",")]
@@ -132,7 +135,7 @@ def main() -> None:
 
     # ---- plan
     t0 = time.time()
-    traj = Planner(model, robot).plan(data.qpos[robot.qpos_idx].copy(), make_stack_plan(seen, order))
+    traj = Planner(model, robot, max_joint_speed=args.max_joint_speed).plan(data.qpos[robot.qpos_idx].copy(), make_stack_plan(seen, order))
     print(f"planned {traj.t[-1]:.1f} s of motion in {time.time() - t0:.1f} s "
           f"({len(traj.t)} IK solutions, {traj.ik_failures} not fully converged)")
 
@@ -187,7 +190,7 @@ def main() -> None:
         print(f"  {name:6s} level {level}: xy error {1000 * xy_err:5.1f} mm, z error {1000 * z_err:5.1f} mm"
               f"  -> {'OK' if placed else 'MISSED'}")
     q_err = np.degrees(np.abs(np.array(log["q"]) - np.array(log["q_des"])))
-    results.update(success=bool(ok), duration_s=round(float(traj.t[-1]), 1),
+    results.update(success=bool(ok), max_joint_speed=args.max_joint_speed, duration_s=round(float(traj.t[-1]), 1),
                    max_joint_tracking_error_deg=round(float(q_err.max()), 2),
                    mean_joint_tracking_error_deg=round(float(q_err.mean()), 3),
                    ik_not_converged=int(traj.ik_failures))
@@ -195,7 +198,8 @@ def main() -> None:
 
     with open(os.path.join(args.out, "results.json"), "w") as f:
         json.dump(results, f, indent=2)
-    plot_tracking(log, traj.labels, os.path.join(args.out, "tracking.png"))
+    plot_tracking(log, traj.labels, os.path.join(args.out, args.plot_name),
+                  title=f"Planned (dashed) vs. actual joint angles, max joint speed {args.max_joint_speed:g} rad/s")
     if frames:
         print("video ->", save_video(frames, os.path.join(args.out, "pick_place.mp4"), args.fps))
         if args.gif:

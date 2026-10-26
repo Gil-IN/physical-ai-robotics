@@ -4,7 +4,7 @@
   <name>bug_algorithms</name>
   <version>1.0.0</version>
   <description>Bug0 / Bug1 / Bug2 reactive navigation for TurtleBot3 (ROS 2)</description>
-  <maintainer email="you@example.com">Your Name</maintainer>
+  <maintainer email="you@example.com">Gil-IN</maintainer>
   <license>MIT</license>
 
   <exec_depend>rclpy</exec_depend>

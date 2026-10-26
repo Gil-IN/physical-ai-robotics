@@ -35,3 +35,8 @@ jobs:
           python fetch_models.py
           python -m unittest discover tests -v
           python run_pick_place.py --no-video
+      - name: project 03 (RRT, reuses project 02's models)
+        working-directory: projects/03-ur5e-rrt-motion-planning
+        run: |
+          python -m unittest discover tests -v
+          python run_rrt.py --no-video

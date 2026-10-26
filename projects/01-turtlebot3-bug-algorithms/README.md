@@ -6,6 +6,12 @@ Reactive navigation with **Bug0, Bug1 and Bug2**: a robot that knows only where 
 |---|---|---|
 | ![Bug0 trap](media/bug0_trap.gif) | ![Bug2 trap](media/bug2_trap.gif) | ![Bug1 unreachable](media/bug1_unreachable.gif) |
 
+## In Gazebo
+
+The same code on a simulated TurtleBot3 Burger in Gazebo Harmonic (ROS 2 Jazzy): Bug2 escapes the C-shaped trap and stops at the green goal marker. Click the image for the video.
+
+[![Bug2 in Gazebo](media/gazebo_bug2_trap.png)](media/gazebo_bug2_trap.mp4)
+
 ## What's inside
 
 ```

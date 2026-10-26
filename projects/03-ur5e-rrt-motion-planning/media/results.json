@@ -1,0 +1,56 @@
+{
+  "direct": {
+    "method": "direct",
+    "seed": 0,
+    "success": false,
+    "cube_xy_error_mm": 408.0,
+    "obstacle_contact_steps": 4085,
+    "motion_time_s": 15.0,
+    "planning_time_s": 0.2,
+    "segments": []
+  },
+  "rrt": {
+    "method": "rrt",
+    "seed": 0,
+    "success": true,
+    "cube_xy_error_mm": 2.7,
+    "obstacle_contact_steps": 0,
+    "motion_time_s": 15.7,
+    "planning_time_s": 0.34,
+    "segments": [
+      {
+        "segment": "move to the cube",
+        "iterations": 11,
+        "tree_nodes": 35,
+        "collision_checks": 191,
+        "plan_time_ms": 7.2,
+        "raw_waypoints": 21,
+        "smoothed_waypoints": 3,
+        "raw_length_rad": 3.52,
+        "smoothed_length_rad": 2.59
+      },
+      {
+        "segment": "carry over the wall",
+        "iterations": 38,
+        "tree_nodes": 35,
+        "collision_checks": 282,
+        "plan_time_ms": 11.2,
+        "raw_waypoints": 12,
+        "smoothed_waypoints": 4,
+        "raw_length_rad": 2.43,
+        "smoothed_length_rad": 1.86
+      },
+      {
+        "segment": "return home",
+        "iterations": 1,
+        "tree_nodes": 11,
+        "collision_checks": 48,
+        "plan_time_ms": 1.7,
+        "raw_waypoints": 10,
+        "smoothed_waypoints": 2,
+        "raw_length_rad": 1.64,
+        "smoothed_length_rad": 1.41
+      }
+    ]
+  }
+}
