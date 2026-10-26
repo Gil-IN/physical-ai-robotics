@@ -18,7 +18,7 @@ setup(
     install_requires=["setuptools"],
     zip_safe=True,
     maintainer="Gil-IN",
-    maintainer_email="you@example.com",
+    maintainer_email="33787316+Gil-IN@users.noreply.github.com",
     description="Bug0 / Bug1 / Bug2 reactive navigation for TurtleBot3 (ROS 2)",
     license="MIT",
     tests_require=["pytest"],
